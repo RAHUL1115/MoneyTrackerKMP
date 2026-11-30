@@ -1,0 +1,1 @@
+MoneyTracker 0.5.1 beta 1. In the new layout, an account's entries now look like Home's: category icon, tags, photo and place icons, and notes, with the account's running balance kept on the right.
