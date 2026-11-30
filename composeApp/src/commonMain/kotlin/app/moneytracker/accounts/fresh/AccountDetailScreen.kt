@@ -35,6 +35,7 @@ import app.moneytracker.accounts.rememberAccountActionsModel
 import app.moneytracker.accounts.rememberAccountDetailModel
 import app.moneytracker.accounts.withdrawalTotal
 import app.moneytracker.activity.classic.rememberPeriod
+import app.moneytracker.activity.fresh.rememberActEntryData
 import app.moneytracker.app.LocalNavigator
 import app.moneytracker.app.Screen
 import app.moneytracker.core.LocalCurrencies
@@ -64,7 +65,6 @@ import app.moneytracker.designsystem.fresh.Segmented
 import app.moneytracker.designsystem.fresh.SubScreen
 import app.moneytracker.domain.Account
 import app.moneytracker.domain.AccountLine
-import app.moneytracker.domain.Category
 import app.moneytracker.domain.CurrencyFormat
 import app.moneytracker.domain.DateRange
 import app.moneytracker.domain.Periods
@@ -81,9 +81,6 @@ private enum class AccountDetailSheet { PAY, ADJUST }
 /** The shown period and how to change it. */
 private class AccountPeriodChoice(val ym: YearMonth, val range: DateRange, val startDay: Int, val today: LocalDate, val show: (YearMonth) -> Unit)
 
-/** Names to show an account's entries with. */
-private class AccountEntryNames(val accounts: Map<String, String>, val categories: Map<String, Category>)
-
 @Composable
 internal fun AccountDetailBody(accountId: String) {
     val today = LocalRepo.current.today()
@@ -92,7 +89,6 @@ internal fun AccountDetailBody(accountId: String) {
     val summary by model.summary.collectAsState()
     val startDay by model.monthStartDay.collectAsState()
     val accountNames by model.accountNames.collectAsState()
-    val catById by model.categoryById.collectAsState()
     val accounts by model.accounts.collectAsState()
     val groups by model.groups.collectAsState()
     var periodKey by rememberPeriod()
@@ -104,7 +100,7 @@ internal fun AccountDetailBody(accountId: String) {
     var sheet by remember { mutableStateOf<AccountDetailSheet?>(null) }
 
     val period = AccountPeriodChoice(ym, range, startDay, today) { periodKey = it.key }
-    AccountDetailContent(accountId, line, loaded = summary != null, history, period, AccountEntryNames(accountNames, catById), fmt) { sheet = it }
+    AccountDetailContent(accountId, line, loaded = summary != null, history, period, accountNames, fmt) { sheet = it }
 
     if (line != null) when (sheet) {
         AccountDetailSheet.PAY -> PaySheet(line, fmt, today, paySources(line.account, accounts, groups), actions) { sheet = null }
@@ -115,7 +111,7 @@ internal fun AccountDetailBody(accountId: String) {
 
 @Composable
 private fun AccountDetailContent(
-    accountId: String, line: AccountLine?, loaded: Boolean, history: AccountHistory, period: AccountPeriodChoice, names: AccountEntryNames,
+    accountId: String, line: AccountLine?, loaded: Boolean, history: AccountHistory, period: AccountPeriodChoice, accountNames: Map<String, String>,
     fmt: CurrencyFormat, onSheet: (AccountDetailSheet) -> Unit,
 ) {
     val nav = LocalNavigator.current
@@ -133,10 +129,10 @@ private fun AccountDetailContent(
         AccountHero(line, fmt, history, period.today)
         ActionRow(line, period.today, statement, onStatement = { statement = !statement }, onSheet)
         if (isCredit && statement) StatementsCard(line, history, fmt, period.today)
-        NotesCard(line, names.accounts, period.today) { nav.push(Screen.EditAccount(accountId)) }
+        NotesCard(line, accountNames, period.today) { nav.push(Screen.EditAccount(accountId)) }
         Segmented(DetailTab.entries.map { tr(it.label) }, tab.ordinal, { tab = DetailTab.entries[it] })
         when (tab) {
-            DetailTab.ENTRIES -> EntriesTab(accountId, history, period, names, fmt)
+            DetailTab.ENTRIES -> EntriesTab(accountId, history, period, fmt)
             DetailTab.MONTHLY, DetailTab.YEARLY -> PeriodsTab(history, period, yearly = tab == DetailTab.YEARLY, fmt) { tab = it }
         }
     }
@@ -228,8 +224,9 @@ private fun NotesCard(line: AccountLine, accountName: Map<String, String>, today
 }
 
 @Composable
-private fun EntriesTab(accountId: String, history: AccountHistory, period: AccountPeriodChoice, names: AccountEntryNames, fmt: CurrencyFormat) {
+private fun EntriesTab(accountId: String, history: AccountHistory, period: AccountPeriodChoice, fmt: CurrencyFormat) {
     val nav = LocalNavigator.current
+    val lookups = rememberActEntryData()
     var monthPicker by remember { mutableStateOf(false) }
     val ym = period.ym
     if (monthPicker) MonthPickerDialog(ym, YearMonth.of(period.today), { monthPicker = false }) { period.show(it); monthPicker = false }
@@ -254,7 +251,7 @@ private fun EntriesTab(accountId: String, history: AccountHistory, period: Accou
             }
             day.forEachIndexed { i, t ->
                 if (i > 0) Divider(ROW_INSET)
-                AccountEntryRow(t, names.accounts, names.categories, fmt, history.running[t.id], ROW_INSET, extraBottom = if (i == day.lastIndex) 4.dp else 0.dp) {
+                AccountEntryRow(t, lookups, accountId, fmt, history.running[t.id], ROW_INSET, extraBottom = if (i == day.lastIndex) 4.dp else 0.dp) {
                     nav.push(Screen.EditTxn(txnId = t.id))
                 }
             }

@@ -74,7 +74,7 @@ internal val ENTRY_INSET = 18.dp
 /** The words on an entry row: its category, its title line and the details line under it. */
 private class EntryTexts(val catName: String, val title: String, val meta: String)
 
-private fun entryTexts(txn: Txn, data: EntryLookups, showDate: Boolean, showTime: Boolean): EntryTexts {
+private fun entryTexts(txn: Txn, data: EntryLookups, showDate: Boolean, showTime: Boolean, inAccountId: String?): EntryTexts {
     val catName = when {
         txn.kind.isTransfer -> tr("Transfer")
         txn.kind.isAdjustment -> tr(MODIFIED_BALANCE_NAME)
@@ -84,7 +84,9 @@ private fun entryTexts(txn: Txn, data: EntryLookups, showDate: Boolean, showTime
     val account = when (txn.kind) {
         TxnKind.TRANSFER_OUT -> "${data.accountName[txn.accountId].orEmpty()} → ${data.accountName[txn.toAccountId].orEmpty()}"
         TxnKind.TRANSFER_IN -> "${data.accountName[txn.toAccountId].orEmpty()} → ${data.accountName[txn.accountId].orEmpty()}"
-        TxnKind.INCOME, TxnKind.EXPENSE, TxnKind.ADJUST_UP, TxnKind.ADJUST_DOWN -> data.accountName[txn.accountId].orEmpty()
+        // Inside an account's own list its name would repeat on every row.
+        TxnKind.INCOME, TxnKind.EXPENSE, TxnKind.ADJUST_UP, TxnKind.ADJUST_DOWN ->
+            if (txn.accountId == inAccountId) "" else data.accountName[txn.accountId].orEmpty()
     }
     val meta = listOfNotNull(
         if (showDate) "${txn.date.dayOfMonth} ${monthShort(txn.date.monthNumber)} ${txn.date.year}" else null,
@@ -110,11 +112,15 @@ internal fun ActEntryRow(
     inset: Dp = ENTRY_INSET,
     /** Card space under the last row, inside its tap highlight so the highlight reaches the card's bottom edge. */
     extraBottom: Dp = 0.dp,
+    /** The account whose list this row sits in; its name is left out of the details line. */
+    inAccountId: String? = null,
     onLongClick: (() -> Unit)? = null,
+    /** Replaces the amount column, for lists that show amounts their own way (an account's signed value and running balance). */
+    amount: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val prefs = LocalListPrefs.current
-    val texts = entryTexts(txn, data, showDate, prefs.showTime)
+    val texts = entryTexts(txn, data, showDate, prefs.showTime, inAccountId)
     Row(
         Modifier.fillMaxWidth().entryTap(selecting, selected, onLongClick, onClick).padding(bottom = extraBottom)
             .heightIn(min = if (compact) 52.dp else 64.dp).padding(horizontal = inset, vertical = 10.dp),
@@ -128,7 +134,7 @@ internal fun ActEntryRow(
             else -> Mark(mainCategoryName(txn.categoryId, data.catById), markSize)
         }
         EntryDetails(txn, texts, data, prefs.showDescription)
-        EntryAmount(txn, data)
+        if (amount != null) amount() else EntryAmount(txn, data)
     }
 }
 

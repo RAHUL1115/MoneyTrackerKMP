@@ -27,18 +27,17 @@ import androidx.compose.ui.unit.sp
 import app.moneytracker.accounts.AccountHistory
 import app.moneytracker.accounts.billDue
 import app.moneytracker.accounts.displayName
+import app.moneytracker.activity.EntryLookups
+import app.moneytracker.activity.fresh.ActEntryRow
 import app.moneytracker.core.Privacy
 import app.moneytracker.core.tr
-import app.moneytracker.designsystem.classic.categoryPath
 import app.moneytracker.designsystem.classic.label
 import app.moneytracker.designsystem.fresh.Bar
 import app.moneytracker.designsystem.fresh.F
 import app.moneytracker.designsystem.fresh.Gap
 import app.moneytracker.domain.AccountLine
 import app.moneytracker.domain.CardStatus
-import app.moneytracker.domain.Category
 import app.moneytracker.domain.CurrencyFormat
-import app.moneytracker.domain.MODIFIED_BALANCE_NAME
 import app.moneytracker.domain.Periods
 import app.moneytracker.domain.Txn
 import app.moneytracker.domain.TxnKind
@@ -139,52 +138,23 @@ internal fun AccountMiniTotal(label: String, value: String, color: Color, modifi
     }
 }
 
-/** The entry's title: its note, or else where the money went. */
-private fun entryTitle(t: Txn, accountName: Map<String, String>, catById: Map<String, Category>): String = t.note.ifBlank {
-    when (t.kind) {
-        TxnKind.TRANSFER_OUT -> tr("To {0}", accountName[t.toAccountId].orEmpty())
-        TxnKind.TRANSFER_IN -> tr("From {0}", accountName[t.toAccountId].orEmpty())
-        TxnKind.ADJUST_UP, TxnKind.ADJUST_DOWN -> tr(MODIFIED_BALANCE_NAME)
-        TxnKind.INCOME, TxnKind.EXPENSE -> categoryPath(t.categoryId, catById)
-    }
-}
-
-/** The small line under an entry's title: kind, instalment, refund, repeat. */
-private fun entryMeta(t: Txn, accountName: Map<String, String>, catById: Map<String, Category>): String = listOfNotNull(
-    when (t.kind) {
-        TxnKind.TRANSFER_OUT -> tr("Transfer to {0}", accountName[t.toAccountId].orEmpty())
-        TxnKind.TRANSFER_IN -> tr("Transfer from {0}", accountName[t.toAccountId].orEmpty())
-        TxnKind.ADJUST_UP, TxnKind.ADJUST_DOWN -> tr("Not counted")
-        TxnKind.INCOME, TxnKind.EXPENSE -> if (t.note.isNotBlank()) categoryPath(t.categoryId, catById) else null
-    },
-    t.installmentLabel,
-    if (t.isRefund) tr("Refund") else null,
-    if (t.recurringRuleId != null) "↻" else null,
-).joinToString(" · ")
-
-/** An entry in a day card. The row pads itself with [inset] (and [extraBottom], the card's spacing under its last row) so its highlight spans the card. */
+/**
+ * An entry in a day card, drawn like the Home and Activity rows (category mark, tags, photo and place icons) but with
+ * the amount signed for this account and the running balance under it. The row pads itself with [inset] (and
+ * [extraBottom], the card's spacing under its last row) so its highlight spans the card.
+ */
 @Composable
 internal fun AccountEntryRow(
-    t: Txn, accountName: Map<String, String>, catById: Map<String, Category>, fmt: CurrencyFormat, running: Long?,
+    t: Txn, lookups: EntryLookups, accountId: String, fmt: CurrencyFormat, running: Long?,
     inset: Dp, extraBottom: Dp = 0.dp, onClick: () -> Unit,
 ) {
-    val title = entryTitle(t, accountName, catById)
-    val meta = entryMeta(t, accountName, catById)
-    // Signed so a refund (negative expense) reads as money in.
-    val value = t.signedAccountValue
-    val incoming = value > 0
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(bottom = extraBottom).padding(horizontal = inset, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, color = F.ink, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (meta.isNotEmpty()) Text(meta, color = F.muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+    ActEntryRow(t, lookups, inset = inset, extraBottom = extraBottom, inAccountId = accountId, onClick = onClick, amount = {
+        // Signed so a refund (negative expense) reads as money in.
+        val value = t.signedAccountValue
         Column(horizontalAlignment = Alignment.End) {
-            Text(fmt.format(value, showSign = true), color = if (incoming) F.income else if (t.kind == TxnKind.EXPENSE) F.expense else F.ink,
+            Text(fmt.format(value, showSign = true), color = if (value > 0) F.income else if (t.kind == TxnKind.EXPENSE) F.expense else F.ink,
                 fontSize = 14.sp, fontWeight = FontWeight.Medium, style = F.money, maxLines = 1)
             if (running != null) Text(fmt.format(running), color = F.muted, fontSize = 11.sp, style = F.money, maxLines = 1)
         }
-    }
+    })
 }
