@@ -56,6 +56,17 @@ class PrefsTest {
         assertEquals(25, repo.settingsStore.periodSettingsNow().startDay)
     }
 
+    @Test fun collapsedGroupsKeepTheirIds() {
+        val store = repo.settingsStore
+        store.putSetting(Prefs.COLLAPSED_GROUPS, setOf("g2", "g1"))
+        assertEquals("g1,g2", store.settingNow(Prefs.COLLAPSED_GROUPS.key))
+        assertEquals(setOf("g1", "g2"), store.settingNow(Prefs.COLLAPSED_GROUPS))
+        store.putSetting(Prefs.COLLAPSED_GROUPS.key, " g1, ,g3,")
+        assertEquals(setOf("g1", "g3"), store.settingNow(Prefs.COLLAPSED_GROUPS))
+        store.putSetting(Prefs.COLLAPSED_GROUPS, emptySet())
+        assertEquals(emptySet(), store.settingNow(Prefs.COLLAPSED_GROUPS))
+    }
+
     @Test fun oddStoredValuesFallBackOrStayInRange() {
         repo.settingsStore.putSetting(Prefs.AUTOCOMPLETE.key, "yes"); assertTrue(repo.settingsStore.settingNow(Prefs.AUTOCOMPLETE))       // default on
         repo.settingsStore.putSetting(Prefs.CARRY_OVER.key, "yes"); assertFalse(repo.settingsStore.settingNow(Prefs.CARRY_OVER))         // default off

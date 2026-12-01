@@ -83,7 +83,8 @@ internal fun MoneyTab() {
     var manage by remember { mutableStateOf(false) }
     // The trend is only worked out while it's open.
     val trend = if (trendOn) remember(model) { model.netWorthTrend(6) }.collectAsState(emptyList()).value else emptyList()
-    MoneyTabContent(summary, today, NetWorthTrend(trendOn, trend) { trendOn = !trendOn }) { manage = true }
+    val collapsed by model.collapsedGroups.collectAsState()
+    MoneyTabContent(summary, today, NetWorthTrend(trendOn, trend) { trendOn = !trendOn }, collapsed, model::toggleGroup) { manage = true }
     if (manage) ManageAccountsSheet(summary?.lines.orEmpty()) { manage = false }
 }
 
@@ -91,10 +92,11 @@ internal fun MoneyTab() {
 internal class NetWorthTrend(val open: Boolean, val points: List<NetWorthPoint>, val onToggle: () -> Unit)
 
 @Composable
-private fun MoneyTabContent(summary: AccountSummary?, today: LocalDate, trend: NetWorthTrend, onManage: () -> Unit) {
+private fun MoneyTabContent(
+    summary: AccountSummary?, today: LocalDate, trend: NetWorthTrend, collapsed: Set<String>, onToggleGroup: (String) -> Unit, onManage: () -> Unit,
+) {
     val nav = LocalNavigator.current
     var showHidden by rememberSaveable { mutableStateOf(false) }
-    var collapsed by rememberSaveable { mutableStateOf(listOf<String>()) }
     Column(Modifier.fillMaxSize()) {
         TabHeader(tr("Accounts")) {
             // Groups gets its own icon (stacked layers): a gear means app Settings everywhere.
@@ -114,7 +116,7 @@ private fun MoneyTabContent(summary: AccountSummary?, today: LocalDate, trend: N
             // Groups, each with its total; hidden accounts only when asked for.
             lines.groupBy { it.group }.entries.sortedBy { it.key.sortOrder }.forEach { (group, groupLines) ->
                 val open = group.id !in collapsed
-                GroupCard(group, groupLines, showHidden, open, today) { collapsed = if (open) collapsed + group.id else collapsed - group.id }
+                GroupCard(group, groupLines, showHidden, open, today) { onToggleGroup(group.id) }
             }
             HiddenAccountsButton(lines, showHidden) { showHidden = !showHidden }
             Gap(24.dp)

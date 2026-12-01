@@ -37,6 +37,12 @@ class TextSetting(key: String, default: String = "") : Setting<String>(key, defa
     override fun write(value: String) = value
 }
 
+/** A set of ids, stored comma-separated; empty when nothing is stored. */
+class IdSetSetting(key: String) : Setting<Set<String>>(key, emptySet()) {
+    override fun read(stored: String?) = stored?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: default
+    override fun write(value: Set<String>) = value.sorted().joinToString(",")
+}
+
 /** A time of day, stored "HH:mm". */
 data class ClockTime(val hour: Int, val minute: Int) {
     override fun toString() = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
@@ -132,6 +138,7 @@ object Prefs {
     val SHOW_DESCRIPTION = FlagSetting("showDescription")               // description under the note in lists
     val NOTE_BUTTON = FlagSetting("noteButton", default = true)         // note button next to + on Daily (classic)
     val HIDE_AMOUNTS = FlagSetting("hideAmounts")                       // amounts show as •••• until the eye is tapped
+    val COLLAPSED_GROUPS = IdSetSetting("collapsedAccountGroups")       // new layout's Accounts tab: groups folded shut
 
     // Reminders
     val REMINDER = FlagSetting("reminder")
@@ -167,7 +174,7 @@ object Prefs {
     val retired: List<String> = listOf("entryStyle", "keyboardHeightDp", "ratesOnline")
 
     /** Written by the app for itself, never shown: a change to one alone doesn't redraw the widgets. */
-    val bookkeeping: Set<String> = setOf(SMS_LAST_SCAN.key, RATES_CHECKED.key)
+    val bookkeeping: Set<String> = setOf(SMS_LAST_SCAN.key, RATES_CHECKED.key, COLLAPSED_GROUPS.key)
 
     /** Preferences a Money Manager backup can carry ([MoneyManagerExport] writes them; the importer reads them back). */
     val carriedByMoneyManager: List<Setting<*>> = listOf(
