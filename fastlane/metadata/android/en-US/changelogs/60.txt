@@ -1,0 +1,1 @@
+MoneyTracker 0.5.1 beta 2. In the new layout, account groups you collapse on the Accounts tab stay collapsed the next time you open the app.
