@@ -1,0 +1,1 @@
+MoneyTracker 0.5.1 beta 3. When you add or dismiss a detected bank SMS payment, its notification now goes away too.
