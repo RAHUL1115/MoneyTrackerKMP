@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import app.moneytracker.Notifications
 import app.moneytracker.SummaryWidget
 import app.moneytracker.core.Log
 import app.moneytracker.db.MoneyDatabase
@@ -45,7 +46,12 @@ class DatabaseManager(private val context: Context) {
         driver = d
         stopWatching = watchAllTables(d, Prefs.bookkeeping, ::widgetsSoon)
         val r = Log.timed("Db", "open") {
-            MoneyRepository(MoneyDatabase(d), Dispatchers.IO).also { it.freshStart.seedIfEmpty(); it.settingsStore.dropRetiredSettings(); it.repeatStore.generateRecurring() }
+            MoneyRepository(MoneyDatabase(d), Dispatchers.IO, onCaptureHandled = { Notifications.cancelDetected(context, it) })
+                .also {
+                    it.freshStart.seedIfEmpty()
+                    it.settingsStore.dropRetiredSettings()
+                    it.repeatStore.generateRecurring()
+                }
         }
         Log.i("Db") { "opened ${DB_NAME} (schema ${MoneyDatabase.Schema.version}, ${dbFile.length() / 1024} KB)" }
         repo = r

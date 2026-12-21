@@ -89,6 +89,8 @@ object Notifications {
     private const val ID_REMINDER = 1
     private const val ID_QUICK = 2
     internal const val ID_DETECTED_SUMMARY = 3
+    /** Shared by every detected payment; the capture id, as the tag, tells them apart. */
+    private const val ID_DETECTED = 1000
 
     fun createChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
@@ -159,8 +161,18 @@ object Notifications {
     }
 
     fun showDetected(ctx: Context, id: String, title: String, text: String) {
-        post(ctx, 1000, detectedNotification(ctx, title, text), tag = id)
+        post(ctx, ID_DETECTED, detectedNotification(ctx, title, text), tag = id)
         post(ctx, ID_DETECTED_SUMMARY, detectedSummary(ctx))
+    }
+
+    /** Removes the alert for a detected payment that was added or dismissed, and the group summary with the last one. */
+    fun cancelDetected(ctx: Context, id: String) {
+        val shown = ctx.getSystemService(NotificationManager::class.java).activeNotifications.filter { it.id == ID_DETECTED }
+        if (shown.none { it.tag == id }) return
+        val nm = NotificationManagerCompat.from(ctx)
+        nm.cancel(id, ID_DETECTED)
+        // Cancelling the summary takes every alert in the group with it, so it stays while others are showing.
+        if (shown.all { it.tag == id }) nm.cancel(ID_DETECTED_SUMMARY)
     }
 
     internal fun detectedNotification(ctx: Context, title: String, text: String): android.app.Notification =

@@ -18,6 +18,7 @@ class MoneyRepository(
     val io: CoroutineDispatcher,
     now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     val today: () -> LocalDate = { Clock.System.todayIn(TimeZone.currentSystemDefault()) },
+    onCaptureHandled: (id: String) -> Unit = {},
 ) {
     private val db = Db(database, io, now, today)
 
@@ -29,7 +30,7 @@ class MoneyRepository(
     val photoStore = PhotoStore(db)
     val noteStore = NoteStore(db)
     val bookmarkStore = BookmarkStore(db)
-    val captureStore = CaptureStore(db)
+    val captureStore = CaptureStore(db, onCaptureHandled)
     val learningStore = LearningStore(db, settingsStore)
     val entryWriter = EntryWriter(db, settingsStore, currencyStore, accountStore, tagStore)
     val repeatStore = RepeatStore(db, settingsStore, entryWriter)
