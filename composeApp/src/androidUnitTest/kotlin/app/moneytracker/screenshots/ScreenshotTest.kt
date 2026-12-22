@@ -48,13 +48,15 @@ abstract class ScreenshotTest(private val newLayout: Boolean) {
     }
 
     protected val repo = demoRepository()
+    /** The phone the app runs on; a test can swap in another one before [show]. */
+    protected var platform = quietPlatform
 
     /** Opens the app on its home screen with [screens] pushed on top, and waits until it has settled. */
     protected fun show(vararg screens: Screen, dark: Boolean = false) {
         repo.settingsStore.putSetting(Prefs.THEME, if (dark) ThemeMode.DARK else ThemeMode.LIGHT)
         val navigator = Navigator().apply { screens.forEach(::push) }
         compose.setContent {
-            App(repo, quietBackups, navigator, quietPlatform, locked = false, onUnlocked = {}, launchAction = null,
+            App(repo, quietBackups, navigator, platform, locked = false, onUnlocked = {}, launchAction = null,
                 onLaunchHandled = {}, newLayout = newLayout)
         }
         compose.waitForIdle()

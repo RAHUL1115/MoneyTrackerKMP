@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.moneytracker.core.AppInfo
+import app.moneytracker.core.AppUpdates
+import app.moneytracker.core.OneTapInstall
 import app.moneytracker.core.BackgroundJobs
 import app.moneytracker.core.BackgroundState
 import app.moneytracker.core.BiometricStatus
@@ -29,8 +31,25 @@ import app.moneytracker.data.PhotoArchive
 import app.moneytracker.data.SavedBackups
 import app.moneytracker.data.SpreadsheetImport
 import app.moneytracker.data.moneymanager.TabularImport
+import app.moneytracker.updates.UpdateState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+
+/** App updates in [state]; [supported] false, as in the Google Play version, keeps them off every other screen. */
+class QuietUpdates(
+    state: UpdateState = UpdateState.UpToDate(0),
+    override val supported: Boolean = false,
+    oneTap: OneTapInstall = OneTapInstall.ALLOWED,
+) : AppUpdates {
+    override val state: StateFlow<UpdateState> = MutableStateFlow(state)
+    override val oneTapInstall: StateFlow<OneTapInstall> = MutableStateFlow(oneTap)
+    override fun checkNow(mobileData: Boolean) = Unit
+    override fun checkIfDue() = Unit
+    override fun cancelDownload() = Unit
+    override fun install() = Unit
+    override fun openInstallPermission(thenInstall: Boolean) = Unit
+    override fun refreshPermission() = Unit
+}
 
 /**
  * A phone that answers every capability question the same way and does nothing when asked to act, so screens draw as
@@ -124,7 +143,7 @@ private object QuietBackups : BackupStatus, SavedBackups, BackupFolder, FileTran
 val quietPlatform = Platform(
     pinSecurity = QuietPhone, photos = QuietPhone, voice = QuietPhone, location = QuietPhone,
     backgroundJobs = QuietPhone, messageCapture = QuietPhone, webDashboard = QuietPhone, languages = QuietPhone,
-    appInfo = QuietPhone, network = QuietPhone, smartModels = QuietPhone,
+    appInfo = QuietPhone, network = QuietPhone, smartModels = QuietPhone, updates = QuietUpdates(),
 )
 
 val quietBackups = Backups(

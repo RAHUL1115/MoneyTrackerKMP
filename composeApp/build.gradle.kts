@@ -122,6 +122,16 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
         }
+        // The Google Play build: the release build without the app's own updater (Play policy: Play updates it).
+        // src/androidPlay/AndroidManifest.xml removes the install permissions, which also hides App updates.
+        create("play") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+        }
+    }
+    sourceSets.getByName("play") {
+        manifest.srcFile("src/androidPlay/AndroidManifest.xml")
+        res.srcDir("src/androidRelease/res")
     }
 }
 

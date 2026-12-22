@@ -174,10 +174,40 @@ interface AppInfo {
     fun restartApp()
 }
 
-/** Used only for exchange rates (daily unless turned off, and only with other currencies). */
+/** Used for exchange rates (daily unless turned off, and only with other currencies) and the app-update check. */
 interface Network {
     /** The body of an HTTPS GET to [url], or null on any failure (no connection, timeout, not 200). */
     suspend fun httpGet(url: String): String?
+}
+
+/**
+ * The app's own updates from its GitHub releases: checked, downloaded and verified by [app.moneytracker.updates.Updater],
+ * installed only after a tap.
+ */
+interface AppUpdates {
+    /** False where something else updates the app (the Google Play version, an app-store install): nothing is shown. */
+    val supported: Boolean
+    val state: StateFlow<app.moneytracker.updates.UpdateState>
+    val oneTapInstall: StateFlow<OneTapInstall>
+    /** Asks GitHub now; [mobileData] lets this one download use mobile data. */
+    fun checkNow(mobileData: Boolean = false)
+    /** Once a day when the app opens, unless the daily check is off. */
+    fun checkIfDue()
+    fun cancelDownload()
+    fun install()
+    /** Opens Android's "Install unknown apps" page for this app; with [thenInstall], the update installs on return once allowed. */
+    fun openInstallPermission(thenInstall: Boolean)
+    /** Re-reads [oneTapInstall] (the person may have changed it in Android's settings). */
+    fun refreshPermission()
+}
+
+/** Whether an update can install without Android's install screen. */
+enum class OneTapInstall {
+    ALLOWED,
+    /** "Install unknown apps" isn't allowed for MoneyTracker yet. */
+    NOT_ALLOWED,
+    /** Android 11 and older show their install screen every time. */
+    ANDROID_ALWAYS_ASKS,
 }
 
 /** The model files Smart entry loads. */
@@ -203,6 +233,7 @@ data class Platform(
     val appInfo: AppInfo,
     val network: Network,
     val smartModels: SmartModels,
+    val updates: AppUpdates,
 )
 
 enum class BiometricStatus { AVAILABLE, NOT_ENROLLED, UNSUPPORTED }
@@ -210,4 +241,4 @@ enum class BiometricStatus { AVAILABLE, NOT_ENROLLED, UNSUPPORTED }
 val LocalPlatform = compositionLocalOf<Platform> { error("No platform services") }
 
 /** One-shot actions requested from outside the UI (shortcut, widget, notification). */
-enum class LaunchAction { ADD_EXPENSE, ADD_INCOME, ADD_TRANSFER, VOICE, INBOX, SEARCH, WEB_DASHBOARD }
+enum class LaunchAction { ADD_EXPENSE, ADD_INCOME, ADD_TRANSFER, VOICE, INBOX, SEARCH, WEB_DASHBOARD, APP_UPDATES }

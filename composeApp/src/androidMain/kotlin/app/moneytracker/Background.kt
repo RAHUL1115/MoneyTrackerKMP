@@ -286,6 +286,7 @@ class BootReceiver : BroadcastReceiver() {
                 Log.attempt("Boot", "restoring reminders") { Reminders.restore(ctx) }
                 Log.attempt("Sms", "catch-up after boot") { Detected.catchUp(ctx, alert = true) }
                 Log.attempt("Widget", "widget refresh after boot") { SummaryWidget.updateAll(ctx) }
+                if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) Log.attempt("Update", "note after update") { UpdateAlerts.afterUpdate(ctx) }
             } finally { pending.finish() }
         }.start()
     }

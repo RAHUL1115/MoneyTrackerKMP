@@ -79,6 +79,7 @@ class AndroidPlatform(private val activity: FragmentActivity) :
         pinSecurity = this, photos = this, voice = this, location = this, backgroundJobs = this, messageCapture = this,
         webDashboard = AndroidWebDashboardControl(activity, ::notificationPermission),
         languages = AndroidLanguages(ctx), appInfo = AndroidAppInfo(activity), network = HttpsNetwork, smartModels = this,
+        updates = (activity.application as app.moneytracker.MoneyTrackerApp).updates,
     )
 
     // ───────────────────────── launchers

@@ -30,7 +30,7 @@ class NavigationTest {
         Screen.EditNote(), Screen.EditNote("n1"), Screen.BudgetDetail(202611), Screen.License("apache-2.0"), Screen.MoreHub("safety"),
         Screen.AccountList, Screen.Recurring, Screen.Backup, Screen.Configuration, Screen.Budget, Screen.Search, Screen.Templates,
         Screen.Inbox, Screen.MessageSettings, Screen.Calculator, Screen.Help, Screen.About, Screen.Currencies, Screen.Tags,
-        Screen.Security, Screen.AccountsTrend, Screen.AccountGroups, Screen.WebDashboard,
+        Screen.Security, Screen.AccountsTrend, Screen.AccountGroups, Screen.WebDashboard, Screen.AppUpdates,
     )
 
     @Test fun everyScreenRoundTrips() {

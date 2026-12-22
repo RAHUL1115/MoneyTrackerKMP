@@ -81,7 +81,7 @@ internal object ScreenCodec {
         "accounts" to Screen.AccountList, "recurring" to Screen.Recurring, "backup" to Screen.Backup,
         "config" to Screen.Configuration, "budget" to Screen.Budget, "search" to Screen.Search,
         "templates" to Screen.Templates, "inbox" to Screen.Inbox, "msgSettings" to Screen.MessageSettings,
-        "calculator" to Screen.Calculator, "help" to Screen.Help, "about" to Screen.About,
+        "calculator" to Screen.Calculator, "help" to Screen.Help, "about" to Screen.About, "appUpdates" to Screen.AppUpdates,
         "currencies" to Screen.Currencies, "tags" to Screen.Tags, "security" to Screen.Security,
         "accountsTrend" to Screen.AccountsTrend, "accountGroups" to Screen.AccountGroups, "web" to Screen.WebDashboard,
     )

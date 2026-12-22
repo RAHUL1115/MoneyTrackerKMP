@@ -26,6 +26,7 @@ import app.moneytracker.webdashboard.classic.webDashboardStatus
 fun rememberSettingHubs(model: SettingsModel, overview: SettingsOverview): List<SettingHub> {
     val nav = LocalNavigator.current
     val appVersion = LocalPlatform.current.appInfo.appVersion
+    val updates = rememberUpdateStatus()
     val subs by rememberSetting(Prefs.USE_SUBCATEGORIES)
     val capture by rememberSetting(Prefs.CAPTURE_ENABLED)
     val passcode = rememberSetting(Prefs.PASSCODE).value.isNotBlank()
@@ -35,7 +36,7 @@ fun rememberSettingHubs(model: SettingsModel, overview: SettingsOverview): List<
         reuseHub(nav, overview),
         smsHub(nav, overview, capture),
         safetyHub(nav, lastBackup, passcode),
-        helpHub(nav, appVersion),
+        helpHub(nav, appVersion, updates),
     )
 }
 
@@ -79,12 +80,25 @@ private fun safetyHub(nav: Navigator, lastBackup: String?, passcode: Boolean) =
             "pin lock password fingerprint face biometric security") { nav.push(Screen.Security) },
     ))
 
-private fun helpHub(nav: Navigator, appVersion: String) =
-    SettingHub("help", tr("Help & about"), tr("How things work, and who made this."), listOf(
+private fun helpHub(nav: Navigator, appVersion: String, updates: String?) =
+    SettingHub("help", tr("Help & about"), tr("How things work, and who made this."), listOfNotNull(
         SettingRow(tr("Help"), null, null, "guide how faq") { nav.push(Screen.Help) },
         SettingRow(tr("About MoneyTracker"), appVersion.ifEmpty { null }, null, "version privacy source github feedback") { nav.push(Screen.About) },
+        updates?.let {
+            SettingRow(tr("App updates"), it, tr("Checks once a day, installs when you tap"), "update version new download install beta") {
+                nav.push(Screen.AppUpdates)
+            }
+        },
         SettingRow(tr("Open-source licences"), "GPL-3.0", null, "license licence legal libraries") { nav.push(Screen.License("GPL-3.0")) },
     ))
+
+/** App updates in a few words ("Up to date", "Update ready"), or null where the app doesn't update itself. */
+@Composable
+fun rememberUpdateStatus(): String? {
+    val updates = LocalPlatform.current.updates
+    val state by updates.state.collectAsState()
+    return if (updates.supported) app.moneytracker.updates.shortStatus(state) else null
+}
 
 /**
  * Places with their status. The last place is Settings on classic and Help & about on the new layout.
@@ -95,6 +109,7 @@ fun rememberMorePlaces(newLayout: Boolean, overview: SettingsOverview): List<Mor
     val capture by rememberSetting(Prefs.CAPTURE_ENABLED)
     val passcode = rememberSetting(Prefs.PASSCODE).value.isNotBlank()
     val lastBackup = rememberLastBackup()
+    val updates = rememberUpdateStatus()
     val o = overview
     return listOf(
         MorePlace("labels", tr("Categories & tags"),
@@ -110,7 +125,9 @@ fun rememberMorePlaces(newLayout: Boolean, overview: SettingsOverview): List<Mor
             nav.push(Screen.MoreHub("safety"))
         },
         MorePlace("web", tr("Web dashboard"), webDashboardStatus()) { nav.push(Screen.WebDashboard) },
-        if (newLayout) MorePlace("help", tr("Help & about"), tr("Guide, version, licences")) { nav.push(Screen.MoreHub("help")) }
+        if (newLayout) MorePlace("help", tr("Help & about"), updates?.let { tr("{0} · guide, licences", it) } ?: tr("Guide, version, licences")) {
+            nav.push(Screen.MoreHub("help"))
+        }
         else MorePlace("settings", tr("Settings"), tr("Money, calendar, look, entering")) { nav.push(Screen.Configuration) },
     )
 }

@@ -261,6 +261,8 @@ private fun AppContent(repo: MoneyRepository, backups: Backups, platform: Platfo
     // Privacy eye: the saved choice, then every amount below is masked while it's on.
     LaunchedEffect(repo) { Privacy.load(repo) }
     RefreshRatesDaily(repo, platform.network)
+    // App updates: asks GitHub once a day unless turned off (nothing happens in the Google Play version).
+    LaunchedEffect(platform.updates) { platform.updates.checkIfDue() }
     val masked = Privacy.masked
     CompositionLocalProvider(
         LocalRepo provides repo,
@@ -331,6 +333,7 @@ private fun openLaunchAction(action: LaunchAction, navigator: Navigator, today: 
         LaunchAction.INBOX -> navigator.push(Screen.Inbox)
         LaunchAction.SEARCH -> navigator.push(Screen.Search)
         LaunchAction.WEB_DASHBOARD -> navigator.push(Screen.WebDashboard)
+        LaunchAction.APP_UPDATES -> navigator.push(Screen.AppUpdates)
     }
 }
 
@@ -357,6 +360,7 @@ private fun ClassicScreen(top: Screen) {
         Screen.Calculator -> CalculatorScreen()
         Screen.Help -> HelpScreen()
         Screen.About -> AboutScreen()
+        Screen.AppUpdates -> app.moneytracker.updates.classic.AppUpdatesClassic()
         is Screen.License -> LicenseScreen(top.id)
         Screen.Currencies -> CurrenciesScreen()
         Screen.Tags -> TagsScreen()

@@ -77,6 +77,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
+        process.onScreen = true
         val returning = process.backgroundedAt != 0L
         Log.d("App") { if (returning) "back on screen after ${(SystemClock.elapsedRealtime() - process.backgroundedAt) / 1000} s" else "on screen" }
         // Re-lock after a minute in the background (App only shows the lock if a passcode is set).
@@ -92,6 +93,8 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         platform.refreshBiometricStatus()
+        process.updates.refreshPermission()   // "Install unknown apps" may have just been allowed
+        UpdateAlerts.clearOnOpen(this)
         readSystemAccent()   // the wallpaper may have changed while we were away
     }
 
@@ -108,6 +111,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
+        process.onScreen = false
         process.backgroundedAt = SystemClock.elapsedRealtime()
         SummaryWidget.updateAll(this)
     }

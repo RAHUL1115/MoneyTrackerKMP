@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -76,6 +77,12 @@ fun AboutScreen() {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
             AboutHeader(appInfo.appVersion)
             Spacer(Modifier.height(12.dp))
+            app.moneytracker.settings.rememberUpdateStatus()?.let { status ->
+                Column(Modifier.card()) {
+                    AboutLink(Icons.Outlined.SystemUpdate, tr("App updates"), status, external = false, divider = false) { nav.push(Screen.AppUpdates) }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
             ProjectLinks(appInfo::openUrl)
             Spacer(Modifier.height(12.dp))
             LibraryLicences(onOpen = { id -> nav.push(Screen.License(id)) })

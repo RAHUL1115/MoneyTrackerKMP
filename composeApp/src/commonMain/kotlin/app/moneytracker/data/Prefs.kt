@@ -105,6 +105,11 @@ object Prefs {
     val RATES_DATE = TextSetting("ratesDate")                           // ECB date (yyyy-mm-dd) of the rates last fetched
     val RATES_CHECKED = MomentSetting("ratesChecked")                   // last successful fetch
 
+    // App updates (the GitHub version only)
+    val UPDATES_AUTO = FlagSetting("updatesAuto", default = true)       // ask GitHub once a day when the app opens
+    val UPDATES_MOBILE_DATA = FlagSetting("updatesMobileData")          // off: downloads wait for Wi-Fi
+    val UPDATES_CHECKED = MomentSetting("updatesChecked")               // last time GitHub answered
+
     // Calendar
     val MONTH_START_DAY = NumberSetting("monthStartDay", 1, 1..31)
     val WEEKEND_SHIFT = ChoiceSetting("weekendShift", Periods.WeekendShift.NONE, Periods.WeekendShift.entries)

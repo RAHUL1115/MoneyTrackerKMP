@@ -2,7 +2,7 @@ package app.moneytracker.platform
 
 import app.moneytracker.core.Network
 
-/** Plain HTTPS GETs with short timeouts; used only for exchange rates. */
+/** Plain HTTPS GETs with short timeouts: exchange rates and the app-update check. */
 object HttpsNetwork : Network {
     override suspend fun httpGet(url: String): String? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         runCatching {

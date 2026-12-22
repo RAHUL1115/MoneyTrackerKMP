@@ -109,6 +109,7 @@ fun freshScreen(screen: Screen): (@Composable () -> Unit)? = when (screen) {
     Screen.Inbox -> show { FreshInbox() }
     Screen.MessageSettings -> show { FreshMessageSettings() }
     Screen.WebDashboard -> show { FreshWebDashboard() }
+    Screen.AppUpdates -> show { app.moneytracker.updates.fresh.FreshAppUpdates() }
     Screen.Search -> show { FreshSearch() }
     is Screen.EditNote -> show { FreshEditNote(screen.noteId) }
     Screen.Budget -> show { FreshBudget() }

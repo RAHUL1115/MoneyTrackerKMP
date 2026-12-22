@@ -43,6 +43,8 @@ sealed interface Screen {
     data object Calculator : Screen
     data object Help : Screen
     data object About : Screen
+    /** The app's own updates from GitHub (not in the Google Play version). */
+    data object AppUpdates : Screen
     /** Full text of a bundled license ([id] = file name in assets/licenses without .txt). */
     data class License(val id: String) : Screen
     data object Currencies : Screen
