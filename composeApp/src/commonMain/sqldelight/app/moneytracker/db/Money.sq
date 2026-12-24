@@ -334,12 +334,14 @@ allTags:
 SELECT * FROM Tag WHERE deleted = 0 ORDER BY sortOrder, name;
 upsertTag:
 INSERT OR REPLACE INTO Tag VALUES ?;
+setTagOrder:
+UPDATE Tag SET sortOrder = ?, updatedAt = ? WHERE id = ?;
 softDeleteTag:
 UPDATE Tag SET deleted = 1, updatedAt = ? WHERE id = ?;
 tagIdsForTxn:
 SELECT tagId FROM TxnTag WHERE txnId = ?;
 allTxnTags:
-SELECT TT.txnId, G.name FROM TxnTag TT JOIN Tag G ON G.id = TT.tagId WHERE G.deleted = 0;
+SELECT TT.txnId, G.name FROM TxnTag TT JOIN Tag G ON G.id = TT.tagId WHERE G.deleted = 0 ORDER BY G.sortOrder, G.name;
 clearTxnTags:
 DELETE FROM TxnTag WHERE txnId = ?;
 addTxnTag:

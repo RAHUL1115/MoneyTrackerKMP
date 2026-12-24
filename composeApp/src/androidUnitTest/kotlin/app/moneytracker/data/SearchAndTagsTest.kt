@@ -3,6 +3,8 @@ package app.moneytracker.data
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import app.moneytracker.db.MoneyDatabase
 import app.moneytracker.domain.DateRange
+import app.moneytracker.domain.Tag
+import app.moneytracker.lists.TagsModel
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,6 +50,41 @@ class SearchAndTagsTest {
         assertEquals(setOf("Beach shack", "Taxi"), repo.txnStore.search("", all, null, null, setOf(trip, work)).map { it.note }.toSet())
         // A transfer is found by the account it went to.
         assertEquals(listOf("Deposit"), repo.txnStore.search("bank", all, null, null).map { it.note })
+    }
+
+    @Test fun movingTagsPersistsOrderAndKeepsEntryLinks() = runTest {
+        val store = repo.tagStore
+        val trip = store.tagNamed("Trip")
+        val work = store.tagNamed("Work")
+        val entry = repo.txnStore.create(TxnDraft(DraftType.EXPENSE, today, "acc_cash", amount = 100, tagIds = listOf(trip, work)))
+        val model = TagsModel(store, Dispatchers.Unconfined, backgroundScope)
+        val original = model.tags.first { tags -> tags.any { it.id == work } }.map { it.id }
+        model.move(original.first(), -1)
+        model.move(work, 1)
+        testScheduler.runCurrent()
+        assertEquals(original, store.tagsNow().map { it.id })
+
+        model.move(work, -1)
+        testScheduler.runCurrent()
+        assertEquals(original.dropLast(2) + listOf(work, trip), store.tagsNow().map { it.id })
+        assertEquals(listOf("Work", "Trip"), store.txnTagNamesNow()[entry])
+
+        model.move(work, 1)
+        testScheduler.runCurrent()
+        assertEquals(original, store.tagsNow().map { it.id })
+    }
+
+    @Test fun newTagsFollowTheLastPositionEvenAfterDeletion() = runTest {
+        val store = repo.tagStore
+        val first = store.tagNamed("First")
+        store.tagNamed("Zebra")
+        store.reorderTags(store.tagsNow().map { it.id })
+        store.deleteTag(first)
+        val model = TagsModel(store, Dispatchers.Unconfined, backgroundScope)
+        model.save(Tag("", ""), "Beta")
+        testScheduler.runCurrent()
+        store.tagNamed("Alpha")
+        assertEquals(listOf("Zebra", "Beta", "Alpha"), store.tagsNow().takeLast(3).map { it.name })
     }
 
     @Test fun tagsAndTemplatesAndNotesPersist() = runTest {

@@ -5,14 +5,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,7 +38,6 @@ import app.moneytracker.activity.classic.AddFab
 import app.moneytracker.activity.classic.FlowChips
 import app.moneytracker.app.LocalNavigator
 import app.moneytracker.core.LocalRepo
-import app.moneytracker.core.collectAsState
 import app.moneytracker.core.tr
 import app.moneytracker.designsystem.classic.Accent
 import app.moneytracker.designsystem.classic.BackTopBar
@@ -44,7 +46,6 @@ import app.moneytracker.designsystem.classic.EmptyState
 import app.moneytracker.designsystem.classic.SubtleText
 import app.moneytracker.designsystem.classic.SurfaceColor
 import app.moneytracker.domain.Tag
-import app.moneytracker.entry.classic.save
 import app.moneytracker.lists.TagsModel
 
 /** A [TagsModel] working in the calling screen's scope. */
@@ -59,11 +60,16 @@ private fun rememberTagsModel(): TagsModel {
 fun TagsScreen() {
     val model = rememberTagsModel()
     val tags by model.tags.collectAsState()
-    TagsContent(tags, onSave = model::save, onDelete = model::delete)
+    TagsContent(tags, onSave = model::save, onDelete = model::delete, onMove = model::move)
 }
 
 @Composable
-fun TagsContent(tags: List<Tag>, onSave: (Tag, String) -> Unit, onDelete: (String) -> Unit) {
+fun TagsContent(
+    tags: List<Tag>,
+    onSave: (Tag, String) -> Unit,
+    onDelete: (String) -> Unit,
+    onMove: (String, Int) -> Unit,
+) {
     val nav = LocalNavigator.current
     var editing by remember { mutableStateOf<Tag?>(null) }
     Box(Modifier.fillMaxSize()) {
@@ -71,20 +77,26 @@ fun TagsContent(tags: List<Tag>, onSave: (Tag, String) -> Unit, onDelete: (Strin
             BackTopBar(tr("Tags"), nav::pop)
             HorizontalDivider(color = DividerColor)
             if (tags.isEmpty()) EmptyState(tr("No tags yet. Add one here or while entering a transaction."))
-            LazyColumn {
-                items(tags, key = { it.id }) { t ->
+            LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
+                itemsIndexed(tags, key = { _, tag -> tag.id }) { index, t ->
                     Row(
                         Modifier.fillMaxWidth().background(SurfaceColor).clickable { editing = t }.padding(start = 20.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text("#${t.name}", Modifier.weight(1f))
+                        IconButton(onClick = { onMove(t.id, -1) }, enabled = index > 0) {
+                            Icon(Icons.Outlined.KeyboardArrowUp, tr("Move {0} up", t.name))
+                        }
+                        IconButton(onClick = { onMove(t.id, 1) }, enabled = index < tags.lastIndex) {
+                            Icon(Icons.Outlined.KeyboardArrowDown, tr("Move {0} down", t.name))
+                        }
                         IconButton(onClick = { onDelete(t.id) }) { Icon(Icons.Outlined.Delete, tr("Delete tag"), tint = SubtleText) }
                     }
                     HorizontalDivider(color = DividerColor)
                 }
             }
         }
-        AddFab(Modifier.align(Alignment.BottomEnd)) { editing = Tag("", "", tags.size) }
+        AddFab(Modifier.align(Alignment.BottomEnd)) { editing = Tag("", "") }
     }
     editing?.let { t -> TagNameDialog(t, onDismiss = { editing = null }) { name -> onSave(t, name); editing = null } }
 }

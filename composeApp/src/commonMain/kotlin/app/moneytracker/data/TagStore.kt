@@ -18,6 +18,7 @@ class TagStore(private val db: Db) {
     fun txnTagNamesNow(): Map<String, List<String>> = txnTagNames.now()
 
     fun saveTag(t: Tag) = q.upsertTag(TagRow(t.id, t.name.trim(), t.sortOrder.toLong(), 0, db.now()))
+    fun reorderTags(idsInOrder: List<String>) = db.saveOrder(idsInOrder, q::setTagOrder)
     fun txnIdsWithTag(tagId: String): Set<String> = q.txnIdsWithTag(tagId).executeAsList().toSet()
 
     /** The two card tags; created once, renaming is allowed. Tags still carrying an old default name get the new one. */
@@ -38,10 +39,14 @@ class TagStore(private val db: Db) {
 
     /** Finds or creates a tag by name (case-insensitive). */
     fun tagNamed(name: String): String {
-        val existing = q.allTags().executeAsList().firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
+        val tags = tagsNow()
+        val existing = tags.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
         if (existing != null) return existing.id
         val id = newId()
-        saveTag(Tag(id, name, q.allTags().executeAsList().size))
+        saveTag(Tag(id, name, tags.nextTagOrder()))
         return id
     }
 }
+
+/** Deleting a tag can leave gaps in the saved positions. */
+internal fun List<Tag>.nextTagOrder(): Int = (lastOrNull()?.sortOrder ?: -1) + 1
