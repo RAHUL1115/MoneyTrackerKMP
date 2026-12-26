@@ -1,0 +1,1 @@
+MoneyTracker 0.5.2. The Google Play edition uses approximate location for optional entry tags and leaves updates to Google Play. The local web dashboard is available only outside Google Play. GitHub installs can once again verify update downloads on Android 7–12. Bank SMS detection is unchanged.

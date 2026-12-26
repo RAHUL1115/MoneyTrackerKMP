@@ -126,7 +126,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
         /** The install didn't go through: the update waits again with the reason. */
         fun reportStopped(ctx: Context, cancelled: Boolean) {
             File(File(ctx.filesDir, "updates"), "installing.txt").delete()
-            updates(ctx)?.installStopped(cancelled)
+            (updates(ctx) as? app.moneytracker.updates.AndroidAppUpdates)?.installStopped(cancelled)
         }
     }
 }

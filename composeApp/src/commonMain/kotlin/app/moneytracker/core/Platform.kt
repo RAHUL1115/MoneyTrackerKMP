@@ -142,6 +142,7 @@ interface MessageCapture {
 
 /** The phone serves a page to computers on the same Wi-Fi (local network only). */
 interface WebDashboardControl {
+    val dashboardAvailable: Boolean
     val state: StateFlow<WebDashboardState>
     /** Re-checks Wi-Fi (call while the dashboard screen is open). */
     fun refreshWebDashboard()

@@ -16,6 +16,10 @@ kotlin {
     }
 
     sourceSets {
+        // Keep the HTTP service out of the Play compilation, including its foreground service calls.
+        matching { it.name == "androidDebug" || it.name == "androidRelease" }.configureEach {
+            kotlin.srcDir("src/androidStandalone/kotlin")
+        }
         commonMain.dependencies {
             implementation(compose.runtime)
             implementation(compose.foundation)
@@ -69,17 +73,19 @@ sqldelight {
 android {
     namespace = "app.moneytracker"
     compileSdk = 36
+    buildFeatures { buildConfig = true }
 
     defaultConfig {
         // Permanent store identity (reverse of amrahul.in). Kotlin code stays in app.moneytracker: `in` is a Kotlin keyword.
         applicationId = "in.amrahul.moneytracker"
         minSdk = 24
+        buildConfigField("boolean", "PLAY_STORE", "false")
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Bumped by hand for each release and tagged v<versionName>. Kept literal so F-Droid builds from the
         // tag get the same version as GitHub and Play; versionCode must go up by at least 1 every release.
-        versionCode = 63
-        versionName = "0.5.1"
+        versionCode = 64
+        versionName = "0.5.2"
     }
     // Leave out the Google-encrypted dependency block: F-Droid rejects it and it is not needed elsewhere.
     dependenciesInfo {
@@ -126,8 +132,12 @@ android {
         // src/androidPlay/AndroidManifest.xml removes the install permissions, which also hides App updates.
         create("play") {
             initWith(getByName("release"))
+            buildConfigField("boolean", "PLAY_STORE", "true")
             matchingFallbacks += "release"
         }
+    }
+    sourceSets.matching { it.name == "debug" || it.name == "release" }.configureEach {
+        assets.srcDir("src/androidStandalone/assets")
     }
     sourceSets.getByName("play") {
         manifest.srcFile("src/androidPlay/AndroidManifest.xml")
@@ -151,7 +161,7 @@ roborazzi {
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-    source.setFrom("src/commonMain/kotlin", "src/androidMain/kotlin")
+    source.setFrom("src/commonMain/kotlin", "src/androidMain/kotlin", "src/androidStandalone/kotlin", "src/androidPlay/kotlin")
 }
 
 // detekt 1.23 is built against Kotlin 2.0; pin its own classpath so the app's newer Kotlin doesn't leak in.

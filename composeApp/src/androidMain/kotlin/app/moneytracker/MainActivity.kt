@@ -94,7 +94,7 @@ class MainActivity : FragmentActivity() {
         super.onResume()
         platform.refreshBiometricStatus()
         process.updates.refreshPermission()   // "Install unknown apps" may have just been allowed
-        UpdateAlerts.clearOnOpen(this)
+        if (!BuildConfig.PLAY_STORE) UpdateAlerts.clearOnOpen(this)
         readSystemAccent()   // the wallpaper may have changed while we were away
     }
 

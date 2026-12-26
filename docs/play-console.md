@@ -11,7 +11,7 @@ App: **MoneyTracker** · package `in.amrahul.moneytracker` · personal developer
 ## 2. App content (Policy › App content)
 
 ### Privacy policy
-`https://github.com/RAHUL1115/MoneyTrackerKMP/blob/main/PRIVACY.md`
+`https://github.com/RAHUL1115/MoneyTrackerKMP/blob/v0.5.2/PRIVACY.md`
 
 ### Ads
 **No**, my app does not contain ads.
@@ -35,15 +35,17 @@ App: **MoneyTracker** · package `in.amrahul.moneytracker` · personal developer
 **No.**
 
 ### Data safety
-Everything the user enters stays on the phone. Under Play's definitions, data processed only on the device and never sent off it is not "collected". The app does have the internet permission, used only for the daily exchange-rate update (on by default, only when the user has other currencies, can be turned off): it sends currency codes (for example INR, USD) to api.frankfurter.dev and nothing about the user, their entries or accounts. Currency codes are not one of Play's user data types, so the answer stays No. The web dashboard (off by default) serves the user's own data from the phone to the user's own browser on the same local network; it never reaches the developer or any third party, so it is not "collection" or "sharing" either.
-- Does your app collect or share any of the required user data types? **No.**
-- (The form then skips the encryption and deletion questions. If it asks, data is not transmitted, and users delete data by uninstalling or using More › Backup & security › Backup & restore › Reset everything.)
+Review the [Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469) for the Play bundle and all active versions on Play. Do not automatically reuse a previous “No” answer.
+- Transactions, account records, bank SMS processing and approximate entry tags are local by default. The Play edition has no user accounts, analytics, advertising SDK, web dashboard or GitHub updater.
+- Exchange-rate requests go to api.frankfurter.dev over HTTPS with currency codes. The provider also sees the network IP address.
+- Check the speech service fallback (it may use online recognition), coordinates handed to a user-selected map app and user-directed backups, exports and folder sync. Review applicable collection and sharing exemptions separately. Do not claim that no data ever leaves the device.
+- Explain local deletion and exported file retention as described in the privacy policy. Check any older active tracks that still offer the HTTP dashboard before answering encryption questions.
 
 ### Government apps
 **No.**
 
 ### Financial features
-Tick the option for **personal finance management / budgeting tools** if it's listed. Otherwise choose **"My app doesn't provide any financial features"**. The app moves no money, offers no loans, crypto, trading or banking, and only records what the user enters.
+Complete the [financial features declaration](https://support.google.com/googleplay/android-developer/answer/13849271). Choose personal budgeting if available, otherwise describe it under **Other**. MoneyTracker records income, expenses and budgets. It does not process payments or provide loans, trading, investments or financial advice.
 
 ### Health
 **No** health features.
@@ -53,7 +55,7 @@ Tick the option for **personal finance management / budgeting tools** if it's li
 - Permissions: `READ_SMS`, `RECEIVE_SMS`.
 - Description (paste):
 
-  > MoneyTracker is a personal budget and expense tracker. Its core feature, "Bank SMS detection", reads payment messages from the user's bank and card issuers as they arrive (RECEIVE_SMS) and lets the user import recent ones (READ_SMS) so that income and expenses are recorded automatically: amount, account and category are suggested for the user to confirm. The feature is off by default; a prominent in-app disclosure explains what is read and why before Android's permission prompt. Messages are parsed only on the device and message content is never uploaded (the app's only internet use is a daily exchange-rate update that sends currency codes; the optional web dashboard serves the user's own browser on their local Wi-Fi only) or shared. Non-financial messages are ignored, and users can block senders or words.
+  > MoneyTracker is a personal budget and expense tracker. Its core feature, "Bank SMS detection", reads payment messages from the user's bank and card issuers as they arrive (RECEIVE_SMS) and lets the user import recent ones (READ_SMS) so that income and expenses are recorded automatically: amount, account and category are suggested for the user to confirm. The feature is off by default; a prominent in-app disclosure explains what is read and why before Android's permission prompt. Messages are parsed only on the device and message content is never uploaded (exchange-rate requests contain only currency codes) or shared. Non-financial messages are ignored, and users can block senders or words.
 
 - Demo video (30–60 s, unlisted YouTube link). Record on a phone with a bank SMS:
   1. Open More › Bank SMS › Bank SMS settings.
@@ -62,15 +64,10 @@ Tick the option for **personal finance management / budgeting tools** if it's li
   4. Open **Detected SMS**, review the suggested entry, Save; show it in the Daily list.
   5. Show **Import SMS** adding older bank messages.
 
-### Foreground service (special use)
-App content › Foreground service permissions. `FOREGROUND_SERVICE_SPECIAL_USE` for the web dashboard. Paste:
+### Foreground service and location
+The 0.5.2 Play bundle excludes the dashboard service and its foreground-service permissions. No dashboard video is needed for this bundle. Check whether older builds on active tracks still request them.
 
-  > When the user turns on "Web dashboard", MoneyTracker runs a small web server on the phone so the user can view and edit their own entries from a browser on a computer on the same Wi-Fi network. It must keep running while the user works in that browser with the phone in their pocket or the screen off, which no other foreground-service type covers (it isn't data sync, media or connected-device communication). It starts only from the user's tap, shows an ongoing notification with Stop, stops automatically after 30 minutes without visits (user-adjustable) or when the phone leaves the Wi-Fi, and serves only the local network.
-
-- Demo video (30 s): More › Web dashboard › Start; show the notification; open the address on a computer, add an entry; tap Stop in the notification.
-
-### Location
-`ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`: foreground only, used when "Save location" is on (an in-app disclosure is shown first). No background location, so no extra declaration is needed.
+Optional entry location uses foreground approximate location only. The Play manifest removes precise location. Review the [location declaration requirements](https://support.google.com/googleplay/android-developer/answer/17033915) if another active version still requests precise access.
 
 ## 3. Store presence
 - Main store listing: title, short and full description from `fastlane/metadata/android/en-US/`.
@@ -81,7 +78,7 @@ App content › Foreground service permissions. `FOREGROUND_SERVICE_SPECIAL_USE`
 - Contact email: required (shown publicly). Website: `https://github.com/RAHUL1115/MoneyTrackerKMP`.
 
 ## 4. Releases
-1. **Internal testing** first: upload the `play-bundle` AAB from the CI run of the latest tag. It is built from the `play` build type, which leaves out the app's own updater and its install permissions (Play policy: Play updates the app); never upload a bundle built from `release`. **Before the first upload**, set up app signing with **your own key** (App integrity › App signing › "Use a different key" › export and upload the release keystore with Google's PEPK tool). Don't accept the Google-generated key: Play installs would then be signed differently from the GitHub/F-Droid APKs, and users couldn't update across them. This can't be changed later.
+1. **Internal testing** first: upload the `play-bundle` AAB from the CI run of the latest tag. It is built from the `play` build type, which leaves out the app's own updater and its install permissions (Play policy: Play updates the app); never upload a bundle built from `release`. For an existing listing, check the registered upload certificate and confirm version code 64 has not been used. **For a new listing only**, set up app signing with **your own key** (App integrity › App signing › "Use a different key" › export and upload the release keystore with Google's PEPK tool). Don't accept the Google-generated key: Play installs would then be signed differently from the GitHub/F-Droid APKs, and users couldn't update across them. This can't be changed later.
 2. **Closed testing** (required for personal accounts created after Nov 2023): at least **12 testers** opted in for **14 consecutive days**. Add them by email list or Google Group and share the opt-in link.
 3. Then **Apply for production** on the Dashboard; answer the questions about the closed test.
 4. Each later release: bump `versionCode` (+1) and `versionName`, add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, tag `v<versionName>`.

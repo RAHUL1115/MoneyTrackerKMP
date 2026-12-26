@@ -1,4 +1,4 @@
-MoneyTracker is a free, open-source budget and expense tracker. Turn on bank-SMS detection and it reads payment messages from your bank on your phone and suggests the entries for you: amount, account and category. Everything stays on your phone: no accounts, no ads and no analytics. The only thing that ever goes online is a daily exchange-rate update for your other currencies, which sends currency codes and nothing else, and can be turned off. The optional web dashboard lets you use MoneyTracker from a computer on the same Wi-Fi, served straight from your phone.
+MoneyTracker is a free, open-source budget and expense tracker. Turn on bank-SMS detection and it reads payment messages from your bank on your phone and suggests the entries for you: amount, account and category. Your records are stored on your phone. No account, ads or analytics. Optional exchange-rate updates send currency codes to the rate provider. You can turn them off.
 
 <b>Bank SMS detection</b>
 • Spot income, expenses and refunds in bank and card messages as they arrive, then review or save them in one tap
@@ -11,7 +11,7 @@ MoneyTracker is a free, open-source budget and expense tracker. Turn on bank-SMS
 • Daily, Calendar and Monthly views, notes and search
 • Repeating entries, credit-card installments and transfer fees
 • Bookmarks for entries you add often, tags and receipt photos
-• Voice entry ("spent 250 on lunch") and category suggestions learned from your notes
+• Voice entry ("spent 250 on lunch") uses your phone’s speech service, which may process audio online. Category suggestions are learned on your phone.
 
 <b>Accounts and budgets</b>
 • Account groups, net worth and per-account currency
@@ -20,7 +20,7 @@ MoneyTracker is a free, open-source budget and expense tracker. Turn on bank-SMS
 • Monthly and yearly statistics with drill-down
 
 <b>Private by design</b>
-• Optional location tag on new entries
+• Optional location tag on new entries (approximate on Google Play)
 • Passcode and fingerprint lock
 
 <b>Your data, your files</b>

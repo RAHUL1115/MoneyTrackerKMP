@@ -16,6 +16,7 @@ class AndroidWebDashboardControl(
     private val activity: Activity,
     private val askNotificationPermission: (then: (Boolean) -> Unit) -> Unit,
 ) : WebDashboardControl {
+    override val dashboardAvailable = true
     private val ctx: Context get() = activity.applicationContext
 
     override val state: StateFlow<app.moneytracker.core.WebDashboardState> = app.moneytracker.web.WebDashboard.state

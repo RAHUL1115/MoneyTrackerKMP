@@ -135,7 +135,7 @@ internal class WebExport(
         val chosen = txns.txnsNow(range).filter { account == null || it.accountId == account || it.toAccountId == account }
         val rows = TabularImport.exportRows(chosen, accounts.accountsNow(), categories.categoriesNow(), settings.currencyFormatNow(), currencies.currenciesNow(), tags.txnTagNamesNow())
         val name = "MoneyTracker-${range.start}-to-${range.endInclusive}.csv"
-        return HttpResponse.text(200, "﻿" + TabularImport.toCsv(rows), "text/csv; charset=utf-8",
+        return HttpResponse.text(200, "\uFEFF" + TabularImport.toCsv(rows), "text/csv; charset=utf-8",
             listOf("Content-Disposition" to "attachment; filename=\"$name\""))
     }
 }

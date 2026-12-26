@@ -314,6 +314,17 @@ private fun UnlockedApp(
     }
     Box(Modifier.fillMaxSize()) {
         navigator.Host(screenState, home = { if (newLayout) app.moneytracker.app.FreshHome() else Home() }) { top ->
+            // Ignore stale shortcuts and restored screens after switching distribution channels.
+            val platform = LocalPlatform.current
+            val available = when (top) {
+                Screen.WebDashboard -> platform.webDashboard.dashboardAvailable
+                Screen.AppUpdates -> platform.updates.supported
+                else -> true
+            }
+            if (!available) {
+                LaunchedEffect(top) { navigator.pop() }
+                return@Host
+            }
             val fresh = if (newLayout) app.moneytracker.app.freshScreen(top) else null
             if (fresh != null) fresh() else ClassicScreen(top)
         }

@@ -18,7 +18,10 @@ class MoneyTrackerApp : Application() {
     var onScreen = false
 
     /** App updates from GitHub, for the whole process so a download outlives the screen that started it. */
-    val updates by lazy { app.moneytracker.updates.AndroidAppUpdates(this) }
+    val updates: app.moneytracker.core.AppUpdates by lazy {
+        if (BuildConfig.PLAY_STORE) app.moneytracker.updates.StoreUpdates
+        else app.moneytracker.updates.AndroidAppUpdates(this)
+    }
 
     override fun onCreate() {
         super.onCreate()

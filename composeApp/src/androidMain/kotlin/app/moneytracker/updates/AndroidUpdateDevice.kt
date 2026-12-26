@@ -19,7 +19,6 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
-import java.security.DigestInputStream
 import java.security.MessageDigest
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.ensureActive
@@ -89,7 +88,14 @@ class AndroidUpdateDevice(private val ctx: Context) : UpdateDevice {
 
     override fun downloadSha256(): String? = runCatching {
         val digest = MessageDigest.getInstance("SHA-256")
-        DigestInputStream(apk.inputStream(), digest).use { it.copyTo(OutputStream.nullOutputStream()) }
+        apk.inputStream().use { input ->
+            val buffer = ByteArray(BUFFER)
+            var count = input.read(buffer)
+            while (count != -1) {
+                digest.update(buffer, 0, count)
+                count = input.read(buffer)
+            }
+        }
         digest.digest().joinToString("") { "%02x".format(it) }
     }.getOrNull()
 

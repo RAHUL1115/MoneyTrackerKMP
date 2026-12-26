@@ -87,6 +87,7 @@ private object QuietPhone : PinSecurity, Photos, Voice, Location, BackgroundJobs
     override fun importInboxMessages(days: Int, onResult: (Int?) -> Unit) = onResult(0)
     override fun messagePermissionGranted() = true
 
+    override val dashboardAvailable = true
     override val state: StateFlow<WebDashboardState> = MutableStateFlow(WebDashboardState(wifi = true))
     override fun refreshWebDashboard() = Unit
     override fun startWebDashboard(onResult: (Boolean) -> Unit) = onResult(false)

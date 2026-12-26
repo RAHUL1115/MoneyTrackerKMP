@@ -35,6 +35,7 @@ import androidx.core.location.LocationManagerCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import app.moneytracker.AndroidWebDashboardControl
+import app.moneytracker.BuildConfig
 import app.moneytracker.Detected
 import app.moneytracker.Notifications
 import app.moneytracker.Reminders
@@ -276,18 +277,19 @@ class AndroidPlatform(private val activity: FragmentActivity) :
         runCatching { ctx.assets.open("smart/$name").use { it.readBytes() } }.onFailure { Log.e("Smart", it) { "model file $name missing" } }.getOrNull()
 
     /**
-     * A fresh fix for a new entry. Asks for precise location; Android 12+ lets the user grant only
-     * approximate, which still works (network provider). Waits up to [LOCATION_TIMEOUT_MS], then falls back
+     * A fresh fix for a new entry. Play uses approximate location. Other builds also offer precise access or
+     * the network provider. Waits up to [LOCATION_TIMEOUT_MS], then falls back
      * to a recent last-known fix, never an old one.
      */
     @SuppressLint("MissingPermission")
     override fun currentLocation(onResult: (Double, Double) -> Unit, onUnavailable: () -> Unit) {
         fun granted(p: String) = ContextCompat.checkSelfPermission(ctx, p) == PackageManager.PERMISSION_GRANTED
-        val perms = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        val perms = if (BuildConfig.PLAY_STORE) listOf(Manifest.permission.ACCESS_COARSE_LOCATION)
+        else listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         // Ask only when neither is granted: a user who chose "approximate" isn't prompted on every entry.
         val ask: ((Boolean) -> Unit) -> Unit = if (perms.any(::granted)) { then -> then(true) } else { then -> withPermissions(perms, then) }
         ask {
-            val precise = granted(Manifest.permission.ACCESS_FINE_LOCATION)
+            val precise = !BuildConfig.PLAY_STORE && granted(Manifest.permission.ACCESS_FINE_LOCATION)
             if (!precise && !granted(Manifest.permission.ACCESS_COARSE_LOCATION)) return@ask onUnavailable()
             val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
             fun recent() = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)

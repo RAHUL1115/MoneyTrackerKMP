@@ -111,7 +111,7 @@ fun rememberMorePlaces(newLayout: Boolean, overview: SettingsOverview): List<Mor
     val lastBackup = rememberLastBackup()
     val updates = rememberUpdateStatus()
     val o = overview
-    return listOf(
+    return listOfNotNull(
         MorePlace("labels", tr("Categories & tags"),
             tr("{0} expense · {1} income · {2} tags", o.expenseCategories, o.incomeCategories, o.tags)) { nav.push(Screen.MoreHub("labels")) },
         MorePlace("budget", tr("Budget"), if (o.budgeted == 0) tr("Not set") else tr("Set for {0} categories", o.budgeted)) { nav.push(Screen.Budget) },
@@ -124,7 +124,9 @@ fun rememberMorePlaces(newLayout: Boolean, overview: SettingsOverview): List<Mor
             listOf(lastBackup?.let { tr("Backed up {0}", it) } ?: tr("No backup yet"), if (passcode) tr("passcode on") else tr("passcode off")).joinToString(" · ")) {
             nav.push(Screen.MoreHub("safety"))
         },
-        MorePlace("web", tr("Web dashboard"), webDashboardStatus()) { nav.push(Screen.WebDashboard) },
+        if (LocalPlatform.current.webDashboard.dashboardAvailable) {
+            MorePlace("web", tr("Web dashboard"), webDashboardStatus()) { nav.push(Screen.WebDashboard) }
+        } else null,
         if (newLayout) MorePlace("help", tr("Help & about"), updates?.let { tr("{0} · guide, licences", it) } ?: tr("Guide, version, licences")) {
             nav.push(Screen.MoreHub("help"))
         }
