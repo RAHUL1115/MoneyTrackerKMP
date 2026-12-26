@@ -50,7 +50,7 @@ jobs:
       # is public, so nothing signed with it may be published.
       - name: Prepare release key
         id: key
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/play-dashboard')
         env:
           KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -62,8 +62,8 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "store=$RUNNER_TEMP/release.jks" >> "$GITHUB_OUTPUT"
 
-      - name: Build optimized APK
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Build signed Android artifacts
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/play-dashboard')
         env:
           RELEASE_STORE_FILE: ${{ steps.key.outputs.store }}
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -71,10 +71,15 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         # The APK goes to GitHub; the AAB (same key) is what gets uploaded to Google Play. The AAB comes from the
         # play build type, which leaves out the app's own updater (Play updates the app).
-        run: ./gradlew :composeApp:assembleRelease :composeApp:bundlePlay --console=plain
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            ./gradlew :composeApp:assembleRelease :composeApp:bundlePlay --console=plain
+          else
+            ./gradlew :composeApp:bundlePlay --console=plain
+          fi
 
       - name: Keep Play bundle
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/play-dashboard')
         uses: actions/upload-artifact@v4
         with:
           name: play-bundle

@@ -83,7 +83,7 @@ fun AboutScreen() {
                 }
                 Spacer(Modifier.height(12.dp))
             }
-            ProjectLinks(appInfo.appVersion, appInfo::openUrl)
+            ProjectLinks(appInfo::openUrl)
             Spacer(Modifier.height(12.dp))
             LibraryLicences(onOpen = { id -> nav.push(Screen.License(id)) })
             Text(
@@ -109,11 +109,11 @@ private fun AboutHeader(appVersion: String) {
 
 /** The GitHub project and its documents, opened in the browser. */
 @Composable
-private fun ProjectLinks(version: String, openUrl: (String) -> Unit) {
+private fun ProjectLinks(openUrl: (String) -> Unit) {
     Column(Modifier.card()) {
         AboutLink(GitHubMark, tr("Source code on GitHub"), REPO_URL.removePrefix("https://")) { openUrl(REPO_URL) }
         AboutLink(Icons.Outlined.Description, tr("Read me")) { openUrl(doc("README.md")) }
-        AboutLink(Icons.Outlined.PrivacyTip, tr("Privacy policy")) { openUrl("$REPO_URL/blob/v$version/PRIVACY.md") }
+        AboutLink(Icons.Outlined.PrivacyTip, tr("Privacy policy")) { openUrl("$REPO_URL/blob/release/play-dashboard/PRIVACY.md") }
         AboutLink(Icons.Outlined.Gavel, tr("License (GPL-3.0)")) { openUrl(doc("LICENSE")) }
         AboutLink(Icons.Outlined.Security, tr("Report a security issue")) { openUrl(doc("SECURITY.md")) }
         AboutLink(Icons.Outlined.Groups, tr("Contributing"), divider = false) { openUrl(doc("CONTRIBUTING.md")) }

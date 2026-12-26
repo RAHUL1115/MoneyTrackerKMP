@@ -28,6 +28,9 @@ MoneyTracker is a free, open-source budget and expense tracker. Turn on bank-SMS
 • Export and import full backups, CSV and Excel files
 • Switching apps? Import .mmbak, CSV and Excel backups
 
+<b>Optional web dashboard</b>
+View and edit entries from a browser on the same trusted private Wi-Fi network. The connection uses unencrypted HTTP, even with a dashboard password.
+
 <b>And more</b>
 • Material You colours, light and dark theme
 • Home-screen widgets, launcher shortcuts and a quick-add notification

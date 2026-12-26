@@ -11,7 +11,7 @@ App: **MoneyTracker** · package `in.amrahul.moneytracker` · personal developer
 ## 2. App content (Policy › App content)
 
 ### Privacy policy
-`https://github.com/RAHUL1115/MoneyTrackerKMP/blob/v0.5.2/PRIVACY.md`
+`https://github.com/RAHUL1115/MoneyTrackerKMP/blob/release/play-dashboard/PRIVACY.md`
 
 ### Ads
 **No**, my app does not contain ads.
@@ -36,10 +36,10 @@ App: **MoneyTracker** · package `in.amrahul.moneytracker` · personal developer
 
 ### Data safety
 Review the [Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469) for the Play bundle and all active versions on Play. Do not automatically reuse a previous “No” answer.
-- Transactions, account records, bank SMS processing and approximate entry tags are local by default. The Play edition has no user accounts, analytics, advertising SDK, web dashboard or GitHub updater.
+- Transactions, account records, bank SMS processing and approximate entry tags are local by default. The Play edition has no user accounts, analytics, advertising SDK or GitHub updater.
 - Exchange-rate requests go to api.frankfurter.dev over HTTPS with currency codes. The provider also sees the network IP address.
 - Check the speech service fallback (it may use online recognition), coordinates handed to a user-selected map app and user-directed backups, exports and folder sync. Review applicable collection and sharing exemptions separately. Do not claim that no data ever leaves the device.
-- Explain local deletion and exported file retention as described in the privacy policy. Check any older active tracks that still offer the HTTP dashboard before answering encryption questions.
+- Explain local deletion and exported file retention as described in the privacy policy. The optional dashboard serves financial records over unencrypted HTTP. Do not claim all traffic is encrypted. Review the [User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311) before submission.
 
 ### Government apps
 **No.**
@@ -65,7 +65,7 @@ Complete the [financial features declaration](https://support.google.com/googlep
   5. Show **Import SMS** adding older bank messages.
 
 ### Foreground service and location
-The 0.5.2 Play bundle excludes the dashboard service and its foreground-service permissions. No dashboard video is needed for this bundle. Check whether older builds on active tracks still request them.
+Version code 65 restores the optional local dashboard. Complete the [foreground service declaration](https://support.google.com/googleplay/android-developer/answer/13392821) for specialUse. Explain that the user starts a local server for their browser session and that deferring or interrupting it prevents viewing and editing entries. Show Start, the persistent notification, the browser session with sample data, and Stop in the demo video.
 
 Optional entry location uses foreground approximate location only. The Play manifest removes precise location. Review the [location declaration requirements](https://support.google.com/googleplay/android-developer/answer/17033915) if another active version still requests precise access.
 
@@ -78,7 +78,7 @@ Optional entry location uses foreground approximate location only. The Play mani
 - Contact email: required (shown publicly). Website: `https://github.com/RAHUL1115/MoneyTrackerKMP`.
 
 ## 4. Releases
-1. **Internal testing** first: upload the `play-bundle` AAB from the CI run of the latest tag. It is built from the `play` build type, which leaves out the app's own updater and its install permissions (Play policy: Play updates the app); never upload a bundle built from `release`. For an existing listing, check the registered upload certificate and confirm version code 64 has not been used. **For a new listing only**, set up app signing with **your own key** (App integrity › App signing › "Use a different key" › export and upload the release keystore with Google's PEPK tool). Don't accept the Google-generated key: Play installs would then be signed differently from the GitHub/F-Droid APKs, and users couldn't update across them. This can't be changed later.
+1. **Internal testing** first: upload the `play-bundle` AAB from the dashboard branch’s manual CI run. It is built from the `play` build type, which leaves out the app's own updater and its install permissions (Play policy: Play updates the app); never upload a bundle built from `release`. For an existing listing, check the registered upload certificate and confirm version code 65 has not been used. **For a new listing only**, set up app signing with **your own key** (App integrity › App signing › "Use a different key" › export and upload the release keystore with Google's PEPK tool). Don't accept the Google-generated key: Play installs would then be signed differently from the GitHub/F-Droid APKs, and users couldn't update across them. This can't be changed later.
 2. **Closed testing** (required for personal accounts created after Nov 2023): at least **12 testers** opted in for **14 consecutive days**. Add them by email list or Google Group and share the opt-in link.
 3. Then **Apply for production** on the Dashboard; answer the questions about the closed test.
 4. Each later release: bump `versionCode` (+1) and `versionName`, add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, tag `v<versionName>`.

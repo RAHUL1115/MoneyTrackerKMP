@@ -2,7 +2,7 @@
 
 **Track your money on your phone, without signing up or using a cloud service.**
 
-MoneyTracker is a free, open-source personal-finance app for **Android 7.0 and newer**. Record expenses, income and transfers, manage bank accounts and credit cards, and see where your money goes. No ads, sign-up or analytics. You can turn off automatic exchange-rate updates and, in the GitHub edition, app update checks. Your phone’s speech service may process voice input online. Google Play handles its own updates. The Play edition uses approximate location and omits the local web dashboard.
+MoneyTracker is a free, open-source personal-finance app for **Android 7.0 and newer**. Record expenses, income and transfers, manage bank accounts and credit cards, and see where your money goes. No ads, sign-up or analytics. You can turn off automatic exchange-rate updates and, in the GitHub edition, app update checks. Your phone’s speech service may process voice input online. Google Play handles its own updates. The Play edition uses approximate location only.
 
 **[Download the latest APK](https://github.com/RAHUL1115/MoneyTrackerKMP/releases/latest)** · [Getting started](#getting-started) · [SMS detection](#bank-sms-detection) · [Backups](#back-up-your-data) · [For developers](#for-developers)
 
@@ -39,7 +39,7 @@ You can use MoneyTracker entirely by entering transactions yourself. SMS detecti
 - **Faster access:** home-screen widgets, launcher shortcuts and Quick add buttons in the notification shade.
 - **Your preferences:** light/dark appearance, wallpaper-based accent colours, custom month start, passcode and biometric unlock, and 79 languages including right-to-left scripts.
 - **Import and export:** backup files, CSV and Excel (`.xlsx`), plus Money Manager (`.mmbak`) backup import.
-- **Web dashboard (outside Google Play):** open your entries in a browser on a computer on the same Wi-Fi (More › Web dashboard): transactions with filters, analytics and accounts, and add, edit or delete entries with a full keyboard. The page comes from your phone, never the internet; use a password and a trusted network because traffic uses unencrypted HTTP.
+- **Web dashboard:** open your entries in a browser on a computer on the same Wi-Fi (More › Web dashboard): transactions with filters, analytics and accounts, and add, edit or delete entries with a full keyboard. The page comes from your phone, never the internet; use a password and a trusted network because traffic uses unencrypted HTTP.
 
 ## Bank SMS detection
 
@@ -95,7 +95,7 @@ MoneyTracker is an independent app, not affiliated with Realbyte. You do not nee
 
 ## Privacy and help
 
-MoneyTracker has no ads, sign-up or analytics. The app stores financial records locally. You can export them, save backups to a folder you choose, or use the GitHub edition’s optional Wi-Fi dashboard. If you use other currencies, the app fetches the European Central Bank's daily rates from api.frankfurter.dev once a day, sending only currency codes. Turn it off under Settings › Money › Other currencies › Update automatically. The version from GitHub also asks GitHub once a day for a newer MoneyTracker, downloads it and checks its checksum and signature, then installs it when you tap Install (Help & about › App updates; turn the check off there). The Google Play version leaves this out: Play updates it. Camera, speech-recognition and map features use other apps on your phone; those apps have their own privacy policies. See [PRIVACY.md](PRIVACY.md).
+MoneyTracker has no ads, sign-up or analytics. The app stores financial records locally. You can export them, save backups to a folder you choose, or use the optional Wi-Fi dashboard. If you use other currencies, the app fetches the European Central Bank's daily rates from api.frankfurter.dev once a day, sending only currency codes. Turn it off under Settings › Money › Other currencies › Update automatically. The version from GitHub also asks GitHub once a day for a newer MoneyTracker, downloads it and checks its checksum and signature, then installs it when you tap Install (Help & about › App updates; turn the check off there). The Google Play version leaves this out: Play updates it. Camera, speech-recognition and map features use other apps on your phone; those apps have their own privacy policies. See [PRIVACY.md](PRIVACY.md).
 
 For in-app guidance, open **More › Help**. To report a bug or request a feature, [open an issue](https://github.com/RAHUL1115/MoneyTrackerKMP/issues). For SMS problems, include the app version and an example with account numbers, references, phone numbers and other personal details removed. Report security problems privately as described in [SECURITY.md](SECURITY.md).
 
@@ -109,7 +109,7 @@ The sections above are for people installing and using the app. The sections bel
 
 MoneyTracker uses **Kotlin Multiplatform + Compose Multiplatform**. The domain logic, SQLDelight database and UI live in `commonMain`; the currently configured target is Android. This shared structure allows iOS or desktop targets to be added later, but this repository does not currently provide those apps.
 
-The app stays offline apart from the daily exchange-rate update (currency codes only, can be turned off), the GitHub version's daily update check (can be turned off) and the opt-in local web dashboard outside Google Play. Voice input may use your phone’s online speech recognizer. Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes.
+The app stays offline apart from the daily exchange-rate update (currency codes only, can be turned off), the GitHub version's daily update check (can be turned off) and the opt-in local web dashboard. Voice input may use your phone’s online speech recognizer. Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes.
 
 ### Build and test
 

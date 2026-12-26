@@ -1,0 +1,1 @@
+MoneyTracker 0.5.2 brings the optional Wi-Fi dashboard back to the Play build. Use it on a trusted private network. Google Play handles updates. Bank SMS detection is unchanged.

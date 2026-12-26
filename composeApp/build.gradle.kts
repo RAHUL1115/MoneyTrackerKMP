@@ -16,10 +16,6 @@ kotlin {
     }
 
     sourceSets {
-        // Keep the HTTP service out of the Play compilation, including its foreground service calls.
-        matching { it.name == "androidDebug" || it.name == "androidRelease" }.configureEach {
-            kotlin.srcDir("src/androidStandalone/kotlin")
-        }
         commonMain.dependencies {
             implementation(compose.runtime)
             implementation(compose.foundation)
@@ -84,7 +80,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Bumped by hand for each release and tagged v<versionName>. Kept literal so F-Droid builds from the
         // tag get the same version as GitHub and Play; versionCode must go up by at least 1 every release.
-        versionCode = 64
+        versionCode = 65
         versionName = "0.5.2"
     }
     // Leave out the Google-encrypted dependency block: F-Droid rejects it and it is not needed elsewhere.
@@ -129,7 +125,7 @@ android {
             signingConfig = signingConfigs.findByName("release")
         }
         // The Google Play build: the release build without the app's own updater (Play policy: Play updates it).
-        // Only standalone builds declare the updater and local web dashboard components.
+        // Only standalone builds declare the APK installer and precise location.
         create("play") {
             initWith(getByName("release"))
             buildConfigField("boolean", "PLAY_STORE", "true")
@@ -138,7 +134,6 @@ android {
     }
     sourceSets.matching { it.name == "debug" || it.name == "release" }.configureEach {
         manifest.srcFile("src/androidStandalone/AndroidManifest.xml")
-        assets.srcDir("src/androidStandalone/assets")
     }
     sourceSets.getByName("play") {
         res.srcDir("src/androidRelease/res")
@@ -161,7 +156,7 @@ roborazzi {
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
-    source.setFrom("src/commonMain/kotlin", "src/androidMain/kotlin", "src/androidStandalone/kotlin", "src/androidPlay/kotlin")
+    source.setFrom("src/commonMain/kotlin", "src/androidMain/kotlin")
 }
 
 // detekt 1.23 is built against Kotlin 2.0; pin its own classpath so the app's newer Kotlin doesn't leak in.
