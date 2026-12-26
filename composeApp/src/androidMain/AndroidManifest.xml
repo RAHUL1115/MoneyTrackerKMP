@@ -8,20 +8,11 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <uses-permission android:name="android.permission.READ_SMS" />
-    <!-- Requested together; Android 12+ lets the user pick precise or approximate. -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- The Play edition uses approximate location only. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- Smart entry: MoneyTracker's own listening sheet (asked the first time the mic is tapped). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Web dashboard (only while the user has it on): serves a page to computers on the same Wi-Fi. -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- App updates (GitHub version only; the Google Play build removes these): install MoneyTracker's own verified
-         updates, without Android's install screen on Android 12+, and download on Wi-Fi unless mobile data is allowed. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
@@ -71,7 +62,6 @@
             <intent-filter><action android:name="android.provider.Telephony.SMS_RECEIVED" /></intent-filter>
         </receiver>
         <receiver android:name=".SmsCatchUpReceiver" android:exported="false" />
-        <receiver android:name=".UpdateInstallReceiver" android:exported="false" />
         <receiver android:name=".SummaryWidget" android:exported="false" android:label="MoneyTracker">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_summary_info" />
@@ -84,11 +74,6 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_cards_info" />
         </receiver>
-        <service android:name=".web.WebDashboardService" android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Serves the user's own MoneyTracker data as a web page to their computer on the same Wi-Fi network, while they have the web dashboard turned on." />
-        </service>
         <service android:name=".CardsWidgetService" android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 

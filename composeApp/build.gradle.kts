@@ -129,7 +129,7 @@ android {
             signingConfig = signingConfigs.findByName("release")
         }
         // The Google Play build: the release build without the app's own updater (Play policy: Play updates it).
-        // src/androidPlay/AndroidManifest.xml removes the install permissions, which also hides App updates.
+        // Only standalone builds declare the updater and local web dashboard components.
         create("play") {
             initWith(getByName("release"))
             buildConfigField("boolean", "PLAY_STORE", "true")
@@ -137,10 +137,10 @@ android {
         }
     }
     sourceSets.matching { it.name == "debug" || it.name == "release" }.configureEach {
+        manifest.srcFile("src/androidStandalone/AndroidManifest.xml")
         assets.srcDir("src/androidStandalone/assets")
     }
     sourceSets.getByName("play") {
-        manifest.srcFile("src/androidPlay/AndroidManifest.xml")
         res.srcDir("src/androidRelease/res")
     }
 }

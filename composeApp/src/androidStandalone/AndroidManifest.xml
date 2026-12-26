@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Web dashboard (only while the user has it on): serves a page to computers on the same Wi-Fi. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- App updates (GitHub edition): install MoneyTracker's own verified
+         updates, without Android's install screen on Android 12+, and download on Wi-Fi unless mobile data is allowed. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <application>
+        <receiver android:name=".UpdateInstallReceiver" android:exported="false" />
+        <service android:name=".web.WebDashboardService" android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Serves the user's own MoneyTracker data as a web page to their computer on the same Wi-Fi network, while they have the web dashboard turned on." />
+        </service>
+    </application>
+</manifest>
