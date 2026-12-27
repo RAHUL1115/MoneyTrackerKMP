@@ -1,0 +1,1 @@
+In the new layout, Account Details now keeps your place in the list when you save an entry or go back without making changes.

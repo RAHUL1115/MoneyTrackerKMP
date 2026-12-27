@@ -94,7 +94,7 @@ internal fun AccountDetailBody(accountId: String) {
     var periodKey by rememberPeriod()
     val ym = YearMonth.fromKey(periodKey)
     val range = Periods.month(ym, startDay)
-    val history by remember(model, range) { model.history(range) }.collectAsState(AccountHistory.Empty)
+    val history by remember(model, range) { model.history(range) }.collectAsState(null)
     val line = model.lineIn(summary)
     val fmt = line?.account?.currency?.let { LocalCurrencies.current[it]?.format } ?: LocalCurrency.current
     var sheet by remember { mutableStateOf<AccountDetailSheet?>(null) }
@@ -111,20 +111,23 @@ internal fun AccountDetailBody(accountId: String) {
 
 @Composable
 private fun AccountDetailContent(
-    accountId: String, line: AccountLine?, loaded: Boolean, history: AccountHistory, period: AccountPeriodChoice, accountNames: Map<String, String>,
+    accountId: String, line: AccountLine?, loaded: Boolean, history: AccountHistory?, period: AccountPeriodChoice, accountNames: Map<String, String>,
     fmt: CurrencyFormat, onSheet: (AccountDetailSheet) -> Unit,
 ) {
     val nav = LocalNavigator.current
     var tab by rememberSaveable { mutableStateOf(DetailTab.ENTRIES) }
     var statement by rememberSaveable { mutableStateOf(false) }
     val acct = line?.account
-    SubScreen(acct?.name ?: tr("Account"), nav::pop, actions = {
+    // Measuring the short loading state would clamp the restored scroll offset to zero.
+    val loading = !loaded || history == null
+    SubScreen(acct?.name ?: tr("Account"), nav::pop, scroll = !loading, actions = {
         if (acct != null) HeaderTextTile(tr("Edit")) { nav.push(Screen.EditAccount(accountId)) }
     }) {
         if (line == null) {
             if (loaded) EmptyCard(tr("This account was deleted or can't be found."))
             return@SubScreen
         }
+        if (history == null) return@SubScreen
         val isCredit = line.group.type.isCreditCard
         AccountHero(line, fmt, history, period.today)
         ActionRow(line, period.today, statement, onStatement = { statement = !statement }, onSheet)
